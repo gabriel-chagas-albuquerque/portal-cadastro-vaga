@@ -1,55 +1,66 @@
-import { useForm, useFieldArray } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { jobSchema } from './schemas/jobSchema';
-import { 
-  Briefcase,  
-  Plus, 
-  Trash2, 
-  AlertCircle, 
-  FileText, 
-  Layers 
-} from 'lucide-react';
+import { useForm, useFieldArray } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { jobSchema } from "./schemas/jobSchema";
+import {
+  Briefcase,
+  Plus,
+  Trash2,
+  AlertCircle,
+  FileText,
+  Layers,
+} from "lucide-react";
+import { useRef, useEffect } from "react";
 
 function App() {
+  const renderCount = useRef(0);
+
+useEffect(() => {
+  renderCount.current += 1;
+  console.log(`🔄 Re-renderização #${renderCount.current}`);
+});
+
   // Inicializando o useForm com o Resolver do Zod
   const {
     register,
     control,
     handleSubmit,
     reset,
-    formState: { errors }
+    formState: { errors },
   } = useForm({
     resolver: zodResolver(jobSchema),
+    mode: "onSubmit",
     defaultValues: {
-      title: '',
-      company: '',
-      salary: '',
-      requirements: [{ value: '' }],
-    }
+      title: "",
+      company: "",
+      salary: "",
+      requirements: [{ value: "" }],
+    },
   });
 
   // Controla o array dinâmico de requisitos
   const {
     fields: requirementFields,
     append: appendRequirement,
-    remove: removeRequirement
+    remove: removeRequirement,
   } = useFieldArray({
     control,
-    name: 'requirements'
+    name: "requirements",
   });
 
   // Callback de submissão bem-sucedida
   const onSubmit = (data) => {
     console.log("Dados enviados:", data);
-    alert("Vaga cadastrada com sucesso! Verifique os dados no console do navegador.");
+    alert(
+      "Vaga cadastrada com sucesso! Verifique os dados no console do navegador.",
+    );
   };
 
   const handleReset = () => {
     reset({
-      title: '',
-      company: '',
-      salary: '',
-      requirements: [{ value: '' }]
+      title: "",
+      company: "",
+      salary: "",
+      requirements: [{ value: "" }],
     });
   };
 
@@ -62,11 +73,14 @@ function App() {
           <span>Painel do Recrutador</span>
         </div>
         <h1>Cadastro de Vagas</h1>
-        <p>Preencha as informações da vaga de emprego para cadastrá-la no sistema.</p>
+        <p>
+          Preencha as informações da vaga de emprego para cadastrá-la no
+          sistema.
+        </p>
       </header>
 
       {/* Container Centralizado para o Formulário */}
-      <main style={{ maxWidth: '600px', margin: '0 auto' }}>
+      <main style={{ maxWidth: "600px", margin: "0 auto" }}>
         <section className="glass-card">
           <h2 className="form-section-title">
             <FileText size={20} />
@@ -74,7 +88,6 @@ function App() {
           </h2>
 
           <form onSubmit={handleSubmit(onSubmit)} noValidate>
-            
             {/* Informações Básicas */}
             <div className="form-grid">
               <div className="form-field col-span-2">
@@ -85,8 +98,8 @@ function App() {
                   id="title"
                   type="text"
                   placeholder="Ex: Desenvolvedor Front-end"
-                  {...register('title')}
-                  className={errors.title ? 'error' : ''}
+                  {...register("title")}
+                  className={errors.title ? "error" : ""}
                 />
                 {errors.title && (
                   <span className="field-error">
@@ -104,8 +117,8 @@ function App() {
                   id="company"
                   type="text"
                   placeholder="Ex: Digital College"
-                  {...register('company')}
-                  className={errors.company ? 'error' : ''}
+                  {...register("company")}
+                  className={errors.company ? "error" : ""}
                 />
                 {errors.company && (
                   <span className="field-error">
@@ -123,8 +136,8 @@ function App() {
                   id="salary"
                   type="number"
                   placeholder="Ex: 8500"
-                  {...register('salary')}
-                  className={errors.salary ? 'error' : ''}
+                  {...register("salary")}
+                  className={errors.salary ? "error" : ""}
                 />
                 {errors.salary && (
                   <span className="field-error">
@@ -136,12 +149,17 @@ function App() {
             </div>
 
             {/* Requisitos Dinâmicos (useFieldArray) */}
-            <div style={{ marginBottom: '2rem', marginTop: '1.5rem' }}>
-              <h3 className="form-section-title" style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>
+            <div style={{ marginBottom: "2rem", marginTop: "1.5rem" }}>
+              <h3
+                className="form-section-title"
+                style={{ fontSize: "1.1rem", marginBottom: "1rem" }}
+              >
                 <Layers size={18} />
-                <span>Requisitos <span className="required-star">*</span></span>
+                <span>
+                  Requisitos <span className="required-star">*</span>
+                </span>
               </h3>
-              
+
               <div className="dynamic-list">
                 {requirementFields.map((field, index) => (
                   <div key={field.id} className="dynamic-item">
@@ -149,7 +167,9 @@ function App() {
                       <input
                         {...register(`requirements.${index}.value`)}
                         placeholder={`Requisito #${index + 1} (Ex: Conhecimento em React)`}
-                        className={errors.requirements?.[index]?.value ? 'error' : ''}
+                        className={
+                          errors.requirements?.[index]?.value ? "error" : ""
+                        }
                       />
                       {errors.requirements?.[index]?.value && (
                         <span className="field-error">
@@ -158,7 +178,7 @@ function App() {
                         </span>
                       )}
                     </div>
-                    
+
                     {/* Botão de Excluir Requisito */}
                     {requirementFields.length > 1 && (
                       <button
@@ -177,14 +197,14 @@ function App() {
               <button
                 type="button"
                 className="btn-add"
-                onClick={() => appendRequirement({ value: '' })}
+                onClick={() => appendRequirement({ value: "" })}
               >
                 <Plus size={16} />
                 Adicionar Requisito
               </button>
-              
+
               {errors.requirements?.message && (
-                <div className="field-error" style={{ marginTop: '0.5rem' }}>
+                <div className="field-error" style={{ marginTop: "0.5rem" }}>
                   <AlertCircle size={14} />
                   {errors.requirements.message}
                 </div>
@@ -192,7 +212,15 @@ function App() {
             </div>
 
             {/* Ações do Formulário */}
-            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', borderTop: '1px solid var(--border-color)', paddingTop: '1.5rem' }}>
+            <div
+              style={{
+                display: "flex",
+                gap: "1rem",
+                justifyContent: "flex-end",
+                borderTop: "1px solid var(--border-color)",
+                paddingTop: "1.5rem",
+              }}
+            >
               <button
                 type="button"
                 className="btn btn-secondary"
@@ -200,14 +228,10 @@ function App() {
               >
                 Limpar
               </button>
-              <button
-                type="submit"
-                className="btn btn-primary"
-              >
+              <button type="submit" className="btn btn-primary">
                 Cadastrar Vaga
               </button>
             </div>
-
           </form>
         </section>
       </main>
