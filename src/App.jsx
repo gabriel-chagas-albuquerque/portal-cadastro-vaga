@@ -1,67 +1,21 @@
-import { useForm, useFieldArray } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { jobSchema } from "./schemas/jobSchema";
-import {
-  Briefcase,
-  Plus,
-  Trash2,
-  AlertCircle,
-  FileText,
-  Layers,
-} from "lucide-react";
-import { useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
+import { Briefcase, FileText, Layers } from "lucide-react";
+import FormRHF from "./components/FormRHF";
+import FormStandard from "./components/FormStandard";
 
 function App() {
+  const [activeTab, setActiveTab] = useState("rhf");
+  const [submittedData, setSubmittedData] = useState(null);
+
   const renderCount = useRef(0);
-
-useEffect(() => {
   renderCount.current += 1;
-  console.log(`🔄 Re-renderização #${renderCount.current}`);
-});
 
-  // Inicializando o useForm com o Resolver do Zod
-  const {
-    register,
-    control,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm({
-    resolver: zodResolver(jobSchema),
-    mode: "onSubmit",
-    defaultValues: {
-      title: "",
-      company: "",
-      salary: "",
-      requirements: [{ value: "" }],
-    },
+  useEffect(() => {
+    console.log(`🔄 App.jsx renderizado #${renderCount.current}`);
   });
 
-  // Controla o array dinâmico de requisitos
-  const {
-    fields: requirementFields,
-    append: appendRequirement,
-    remove: removeRequirement,
-  } = useFieldArray({
-    control,
-    name: "requirements",
-  });
-
-  // Callback de submissão bem-sucedida
-  const onSubmit = (data) => {
-    console.log("Dados enviados:", data);
-    alert(
-      "Vaga cadastrada com sucesso! Verifique os dados no console do navegador.",
-    );
-  };
-
-  const handleReset = () => {
-    reset({
-      title: "",
-      company: "",
-      salary: "",
-      requirements: [{ value: "" }],
-    });
+  const handleFormSubmit = (data) => {
+    setSubmittedData(data);
   };
 
   return (
@@ -75,165 +29,185 @@ useEffect(() => {
         <h1>Cadastro de Vagas</h1>
         <p>
           Preencha as informações da vaga de emprego para cadastrá-la no
-          sistema.
+          sistema. Compare a performance e o código.
         </p>
       </header>
 
-      {/* Container Centralizado para o Formulário */}
-      <main style={{ maxWidth: "600px", margin: "0 auto" }}>
-        <section className="glass-card">
-          <h2 className="form-section-title">
-            <FileText size={20} />
-            <span>Dados da Oportunidade</span>
-          </h2>
-
-          <form onSubmit={handleSubmit(onSubmit)} noValidate>
-            {/* Informações Básicas */}
-            <div className="form-grid">
-              <div className="form-field col-span-2">
-                <label htmlFor="title">
-                  Título da Vaga <span className="required-star">*</span>
-                </label>
-                <input
-                  id="title"
-                  type="text"
-                  placeholder="Ex: Desenvolvedor Front-end"
-                  {...register("title")}
-                  className={errors.title ? "error" : ""}
-                />
-                {errors.title && (
-                  <span className="field-error">
-                    <AlertCircle size={14} />
-                    {errors.title.message}
-                  </span>
-                )}
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="company">
-                  Empresa <span className="required-star">*</span>
-                </label>
-                <input
-                  id="company"
-                  type="text"
-                  placeholder="Ex: Digital College"
-                  {...register("company")}
-                  className={errors.company ? "error" : ""}
-                />
-                {errors.company && (
-                  <span className="field-error">
-                    <AlertCircle size={14} />
-                    {errors.company.message}
-                  </span>
-                )}
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="salary">
-                  Salário Mensal (R$) <span className="required-star">*</span>
-                </label>
-                <input
-                  id="salary"
-                  type="number"
-                  placeholder="Ex: 8500"
-                  {...register("salary")}
-                  className={errors.salary ? "error" : ""}
-                />
-                {errors.salary && (
-                  <span className="field-error">
-                    <AlertCircle size={14} />
-                    {errors.salary.message}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Requisitos Dinâmicos (useFieldArray) */}
-            <div style={{ marginBottom: "2rem", marginTop: "1.5rem" }}>
-              <h3
-                className="form-section-title"
-                style={{ fontSize: "1.1rem", marginBottom: "1rem" }}
-              >
-                <Layers size={18} />
-                <span>
-                  Requisitos <span className="required-star">*</span>
-                </span>
-              </h3>
-
-              <div className="dynamic-list">
-                {requirementFields.map((field, index) => (
-                  <div key={field.id} className="dynamic-item">
-                    <div className="dynamic-input-wrapper">
-                      <input
-                        {...register(`requirements.${index}.value`)}
-                        placeholder={`Requisito #${index + 1} (Ex: Conhecimento em React)`}
-                        className={
-                          errors.requirements?.[index]?.value ? "error" : ""
-                        }
-                      />
-                      {errors.requirements?.[index]?.value && (
-                        <span className="field-error">
-                          <AlertCircle size={14} />
-                          {errors.requirements[index].value.message}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Botão de Excluir Requisito */}
-                    {requirementFields.length > 1 && (
-                      <button
-                        type="button"
-                        className="btn-danger-icon"
-                        onClick={() => removeRequirement(index)}
-                        title="Remover Requisito"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                className="btn-add"
-                onClick={() => appendRequirement({ value: "" })}
-              >
-                <Plus size={16} />
-                Adicionar Requisito
-              </button>
-
-              {errors.requirements?.message && (
-                <div className="field-error" style={{ marginTop: "0.5rem" }}>
-                  <AlertCircle size={14} />
-                  {errors.requirements.message}
-                </div>
-              )}
-            </div>
-
-            {/* Ações do Formulário */}
-            <div
-              style={{
-                display: "flex",
-                gap: "1rem",
-                justifyContent: "flex-end",
-                borderTop: "1px solid var(--border-color)",
-                paddingTop: "1.5rem",
-              }}
+      {/* Grid do Dashboard */}
+      <main className="dashboard-grid">
+        {/* Coluna Esquerda: Abas de Formulário */}
+        <section className="form-column">
+          <div className="tab-bar">
+            <button
+              type="button"
+              className={`tab-btn ${activeTab === "rhf" ? "active" : ""}`}
+              onClick={() => setActiveTab("rhf")}
             >
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={handleReset}
+              <span>Com React Hook Form</span>
+              <span className="badge-rhf" style={{ marginLeft: "auto", fontSize: "0.7rem" }}>RHF</span>
+            </button>
+            <button
+              type="button"
+              className={`tab-btn ${activeTab === "standard" ? "active" : ""}`}
+              onClick={() => setActiveTab("standard")}
+            >
+              <span>Sem React Hook Form</span>
+              <span
+                className="badge-state"
+                style={{
+                  marginLeft: "auto",
+                  fontSize: "0.7rem",
+                  backgroundColor: "rgba(168, 85, 247, 0.1)",
+                  color: "var(--secondary)",
+                  border: "1px solid rgba(168, 85, 247, 0.2)",
+                }}
               >
-                Limpar
-              </button>
-              <button type="submit" className="btn btn-primary">
-                Cadastrar Vaga
-              </button>
-            </div>
-          </form>
+                useState
+              </span>
+            </button>
+          </div>
+
+          <div style={{ display: activeTab === "rhf" ? "block" : "none" }}>
+            <FormRHF onSubmitSuccess={handleFormSubmit} />
+          </div>
+
+          <div style={{ display: activeTab === "standard" ? "block" : "none" }}>
+            <FormStandard onSubmitSuccess={handleFormSubmit} />
+          </div>
         </section>
+
+        {/* Coluna Direita: Painel de Métricas e Comparativo */}
+        <aside className="sidebar-container">
+          {/* Métricas de Performance */}
+          <section className="glass-card">
+            <h3 className="form-section-title">
+              <Layers size={18} />
+              <span>Métricas de Performance</span>
+            </h3>
+
+            <div className="explanation-list">
+              <div className="explanation-item">
+                <div className="explanation-header">
+                  <span>React Hook Form</span>
+                  <span className="badge-rhf">Re-renders</span>
+                </div>
+                <p
+                  style={{
+                    fontSize: "2rem",
+                    fontWeight: "800",
+                    color: "var(--success)",
+                    margin: "0.5rem 0",
+                  }}
+                >
+                  <span id="render-count-rhf">0</span>
+                </p>
+                <p>
+                  Otimizado! Usa componentes não controlados e referências. Digitar
+                  nos campos não causa novas renderizações da tela inteira.
+                </p>
+              </div>
+
+              <div className="explanation-item">
+                <div className="explanation-header">
+                  <span>Estado Controlado (useState)</span>
+                  <span
+                    className="badge-state"
+                    style={{
+                      backgroundColor: "rgba(168, 85, 247, 0.1)",
+                      color: "var(--secondary)",
+                      border: "1px solid rgba(168, 85, 247, 0.2)",
+                    }}
+                  >
+                    Re-renders
+                  </span>
+                </div>
+                <p
+                  style={{
+                    fontSize: "2rem",
+                    fontWeight: "800",
+                    color: "var(--secondary)",
+                    margin: "0.5rem 0",
+                  }}
+                >
+                  <span id="render-count-standard">0</span>
+                </p>
+                <p>
+                  Re-renderiza o componente do formulário inteiro a cada tecla digitada
+                  (onChange atualiza o estado a todo momento).
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* Dados de visualização JSON */}
+          <section className="glass-card">
+            <h3 className="form-section-title">
+              <FileText size={18} />
+              <span>Dados Enviados (JSON)</span>
+            </h3>
+            {submittedData ? (
+              <div className="json-preview-container">
+                <pre className="json-preview">
+                  {JSON.stringify(submittedData, null, 2)}
+                </pre>
+              </div>
+            ) : (
+              <div className="empty-preview-state">
+                <FileText size={32} />
+                <p>Envie o formulário ativo para visualizar os dados em tempo real.</p>
+              </div>
+            )}
+          </section>
+
+          {/* Comparativo Geral */}
+          <section className="glass-card">
+            <h3 className="form-section-title">
+              <Layers size={18} />
+              <span>Comparativo Técnico</span>
+            </h3>
+            <div className="comparison-table-wrapper">
+              <table className="comparison-table">
+                <thead>
+                  <tr>
+                    <th>Critério</th>
+                    <th>Com RHF</th>
+                    <th>Sem RHF (useState)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <strong>Rendimento</strong>
+                    </td>
+                    <td>Muito alto (sem re-renders no input)</td>
+                    <td>Médio/Baixo (re-renderiza no input)</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong>Validação</strong>
+                    </td>
+                    <td>Resolver Nativo (Zod)</td>
+                    <td>Manual via safeParse do Zod</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong>Arrays Dinâmicos</strong>
+                    </td>
+                    <td>Fácil (`useFieldArray`)</td>
+                    <td>Manual (Cópia e filtros de estados)</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong>Código / Boilerplate</strong>
+                    </td>
+                    <td>Reduzido</td>
+                    <td>Extenso (muitos handlers de estado)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </aside>
       </main>
     </div>
   );
